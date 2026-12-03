@@ -8,6 +8,7 @@ import com.studyenglish.backend.models.api.Sentence;
 import com.studyenglish.backend.models.api.SentenceTranslation;
 import com.studyenglish.backend.models.enums.Level;
 import com.studyenglish.backend.repos.SentenceRepo;
+import com.studyenglish.backend.utilities.AnswerNormalizer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,8 +20,6 @@ import java.util.regex.Pattern;
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 public class TranslationService {
-    private static final Pattern NORMALIZE_PATTERN = Pattern.compile("[^a-zA-Zа-яА-ЯёЁ0-9\\s]");
-
     private final SentenceRepo repo;
 
     public List<SentenceResponse> getSentences(Level level, int count) {
@@ -43,7 +42,7 @@ public class TranslationService {
         Sentence s = repo.findById(req.getSentenceId())
                 .orElseThrow(() -> ApiException.notFound("Предложение не найдено"));
 
-        String normalized = normalize(req.getAnswer());
+        String normalized = AnswerNormalizer.normalize(req.getAnswer());
         boolean isCorrect = s.getTranslations().stream()
                 .anyMatch(t -> t.getNormalizedText().equals(normalized));
         if (isCorrect)
@@ -55,14 +54,5 @@ public class TranslationService {
                 .orElse("-");
 
         return SentenceCheckTranslationResponse.failure(firstCorrect, s.getExplanation());
-    }
-
-    private String normalize(String text) {
-        if (text == null)
-            return "";
-
-        String lower = text.toLowerCase();
-        String noPunct = NORMALIZE_PATTERN.matcher(lower).replaceAll("");
-        return noPunct.trim().replaceAll("\\s+", "");
     }
 }
