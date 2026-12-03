@@ -1,0 +1,1 @@
+export * from "./model/trainer.dto.ts";
