@@ -1,14 +1,14 @@
 import { UserDto } from "@/entities/user";
-import { LoginDto, RegisterDto } from "../model/auth.dto";
+import { AuthResponse, LoginDto, RegisterDto } from "../model/auth.dto";
 import { api } from "@/shared/api/axiosInstance";
 
-export interface IAuthApi {
+export interface IAuthRepo {
     register(req: RegisterDto): Promise<UserDto>;
     logout(): Promise<void>;
-    login(req: LoginDto): Promise<UserDto>;
+    login(req: LoginDto): Promise<AuthResponse>;
 }
 
-class AxiosAuthApi implements IAuthApi {
+class AxiosAuthApi implements IAuthRepo {
     async register(req: RegisterDto): Promise<UserDto> {
         const res = await api.post<UserDto>("/auth/register", req);
         return res.data;
@@ -16,10 +16,10 @@ class AxiosAuthApi implements IAuthApi {
     async logout(): Promise<void> {
         await api.post("/auth/logout");
     }
-    async login(req: LoginDto): Promise<UserDto> {
-        const res = await api.post<UserDto>("/auth/login", req);
+    async login(req: LoginDto): Promise<AuthResponse> {
+        const res = await api.post<AuthResponse>("/auth/login", req);
         return res.data;
     }
 }
 
-export const authApi: IAuthApi = new AxiosAuthApi();
+export const authRepo: IAuthRepo = new AxiosAuthApi();
